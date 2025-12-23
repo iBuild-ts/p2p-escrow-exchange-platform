@@ -88,9 +88,61 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
-          <div>© {new Date().getFullYear()} P2P Exchange. All rights reserved.</div>
-          <div>Made for fast trading with escrow clarity.</div>
+        <div className="mt-10 grid gap-4 border-t border-white/10 pt-6 text-xs text-white/50 md:grid-cols-3 md:items-start">
+          <div className="space-y-1">
+            <div>© 2025 P2P Exchange™</div>
+            <div>Built with ❤️ by Olaoluwa</div>
+            <div>
+              Made with ❤️ by{' '}
+              <a
+                className="text-white/70 hover:text-white"
+                href="https://x.com/lahwealth"
+                target="_blank"
+                rel="noreferrer"
+              >
+                @lahwealth
+              </a>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <div className="text-white/70 font-medium">Buy me a coffee with ETH</div>
+            <div className="font-mono text-white/60 break-all">0xdf49e29b6840d7ba57e4b5acddc770047f67ff13</div>
+            <div>
+              <a
+                className="text-white/70 hover:text-white"
+                href="https://etherscan.io/address/0xdf49e29b6840d7ba57e4b5acddc770047f67ff13"
+                target="_blank"
+                rel="noreferrer"
+              >
+                💰 Send ETH
+              </a>
+            </div>
+          </div>
+
+          <div className="space-y-1 md:text-right">
+            <div className="text-white/70 font-medium">Follow & Connect</div>
+            <div>
+              <a
+                className="text-white/70 hover:text-white"
+                href="https://x.com/lahwealth"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Twitter/X: @lahwealth
+              </a>
+            </div>
+            <div>
+              <a
+                className="text-white/70 hover:text-white"
+                href="https://www.upwork.com/freelancers/~01857093015b424e00"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Hire me on Upwork
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </footer>

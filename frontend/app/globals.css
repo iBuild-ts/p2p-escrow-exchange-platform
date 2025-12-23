@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: #050612;
+}
+
+::selection {
+  background: rgba(124, 92, 255, 0.35);
+}
+
+@layer components {
+  .container-pad {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .glass {
+    @apply bg-white/5 backdrop-blur-xl border border-white/10;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition;
+  }
+
+  .btn-primary {
+    @apply btn bg-neon-violet text-white shadow-glow hover:brightness-110 active:brightness-95;
+  }
+
+  .btn-ghost {
+    @apply btn bg-white/0 text-white/80 hover:bg-white/5 hover:text-white border border-white/10;
+  }
+
+  .card {
+    @apply glass rounded-2xl shadow-card;
+  }
+
+  .h2 {
+    @apply text-2xl sm:text-3xl font-semibold tracking-tight;
+  }
+
+  .muted {
+    @apply text-white/60;
+  }
+}

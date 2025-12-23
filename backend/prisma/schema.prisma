@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum OfferType {
+  BUY
+  SELL
+}
+
+enum OfferStatus {
+  ACTIVE
+  PAUSED
+  CLOSED
+}
+
+enum TradeStatus {
+  REQUESTED
+  FUNDS_LOCKED
+  PAYMENT_MARKED
+  DISPUTED
+  RELEASED
+  CANCELED
+  RESOLVED_REFUND
+  RESOLVED_RELEASE
+}
+
+enum DisputeStatus {
+  OPEN
+  RESOLVED
+}
+
+enum AuditEventType {
+  OFFER_CREATED
+  OFFER_UPDATED
+  OFFER_PAUSED
+  OFFER_CLOSED
+  TRADE_REQUESTED
+  FUNDS_LOCKED
+  PAYMENT_MARKED
+  TRADE_CANCELED
+  TRADE_RELEASED
+  DISPUTE_OPENED
+  DISPUTE_RESOLVED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  displayName  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  balances     Balance[]
+  offers       Offer[]  @relation("OfferMaker")
+  tradesAsBuyer  Trade[] @relation("TradeBuyer")
+  tradesAsSeller Trade[] @relation("TradeSeller")
+}
+
+model Balance {
+  id        String   @id @default(cuid())
+  userId    String
+  asset     String
+  available Decimal
+  held      Decimal
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, asset])
+}
+
+model Offer {
+  id           String      @id @default(cuid())
+  makerId      String
+  type         OfferType
+  status       OfferStatus @default(ACTIVE)
+
+  baseAsset    String
+  quoteAsset   String?
+  fiatCurrency String?
+
+  price        Decimal
+  minAmount    Decimal
+  maxAmount    Decimal
+
+  paymentMethods String
+  terms          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  maker  User   @relation("OfferMaker", fields: [makerId], references: [id])
+  trades Trade[]
+}
+
+model Trade {
+  id            String      @id @default(cuid())
+  offerId       String
+  buyerId       String
+  sellerId      String
+  status        TradeStatus @default(REQUESTED)
+
+  asset         String
+  amount        Decimal
+  price         Decimal
+
+  paymentRef    String?
+  paymentMarkedAt DateTime?
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  offer   Offer @relation(fields: [offerId], references: [id])
+  buyer   User  @relation("TradeBuyer", fields: [buyerId], references: [id])
+  seller  User  @relation("TradeSeller", fields: [sellerId], references: [id])
+
+  escrowHold EscrowHold?
+  dispute    Dispute?
+}
+
+model EscrowHold {
+  id        String   @id @default(cuid())
+  tradeId   String   @unique
+  userId    String
+  asset     String
+  amount    Decimal
+  createdAt DateTime @default(now())
+
+  trade Trade @relation(fields: [tradeId], references: [id])
+}
+
+model Dispute {
+  id          String        @id @default(cuid())
+  tradeId     String        @unique
+  status      DisputeStatus @default(OPEN)
+  reason      String
+  evidenceUrl String?
+  createdAt   DateTime      @default(now())
+  resolvedAt  DateTime?
+  resolution  String?
+
+  trade Trade @relation(fields: [tradeId], references: [id])
+}
+
+model AuditEvent {
+  id        String         @id @default(cuid())
+  type      AuditEventType
+  actorId   String?
+  offerId   String?
+  tradeId   String?
+  payload   Json?
+  createdAt DateTime @default(now())
+}
+
+model IdempotencyKey {
+  id           String   @id @default(cuid())
+  userId       String
+  key          String
+  route        String
+  requestHash  String
+  responseJson Json
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, key])
+}
